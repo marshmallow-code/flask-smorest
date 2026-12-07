@@ -306,6 +306,29 @@ class TestAPISpecServeDocs:
                 )
                 assert title_tag in response_redoc.get_data(True)
 
+    @pytest.mark.parametrize("module", (None, False, True))
+    def test_apispec_serve_spec_redoc_module(self, app, module):
+        class NewAppConfig(AppConfig):
+            OPENAPI_URL_PREFIX = "/"
+            OPENAPI_REDOC_PATH = "/redoc"
+            OPENAPI_REDOC_URL = "https://my-redoc/redoc.js"
+            if module is not None:
+                OPENAPI_REDOC_MODULE = module
+
+        app.config.from_object(NewAppConfig)
+        Api(app)
+        client = app.test_client()
+        response_redoc = client.get("/redoc")
+        html = response_redoc.get_data(True)
+        assert '<redoc spec-url="/openapi.json"' in html
+        if not module:
+            assert '<script src="https://my-redoc/redoc.js"></script>' in html
+        else:
+            assert (
+                '<script type="module" src="https://my-redoc/redoc.js"></script>'
+                in html
+            )
+
     @pytest.mark.parametrize("prefix", (None, "docs_url_prefix"))
     @pytest.mark.parametrize("swagger_ui_path", (None, "swagger-ui"))
     @pytest.mark.parametrize("swagger_ui_url", (None, "https://my-swagger/"))
@@ -458,6 +481,7 @@ class TestAPISpecServeDocs:
 
     def test_multiple_apis_serve_separate_specs(self, app):
         client = app.test_client()
+        app.config["V2_OPENAPI_REDOC_MODULE"] = True
 
         for i in [1, 2]:
             app.config[f"V{i}_OPENAPI_URL_PREFIX"] = f"/v{i}-docs"
@@ -508,8 +532,12 @@ class TestAPISpecServeDocs:
 
         # Checking ReDoc
 
-        assert "/v1-docs/openapi.json" in client.get("/v1-docs/redoc/").text
-        assert "/v2-docs/openapi.json" in client.get("/v2-docs/redoc/").text
+        redoc1 = client.get("/v1-docs/redoc/").text
+        redoc2 = client.get("/v2-docs/redoc/").text
+        assert "/v1-docs/openapi.json" in redoc1
+        assert "/v2-docs/openapi.json" in redoc2
+        assert '<script src="/static/redoc.js"></script>' in redoc1
+        assert '<script type="module" src="/static/redoc.js"></script>' in redoc2
 
 
 class TestAPISpecCLICommands:
