@@ -418,6 +418,21 @@ class TestEtag:
         assert response.json == {}
         assert response.get_etag() == (blp._generate_etag("test"), False)
 
+    @pytest.mark.parametrize("method", ["GET", "HEAD"])
+    def test_weak_if_none_match(self, app_with_etag, method):
+        client = app_with_etag.test_client()
+        etag = client.get("/test/").headers["ETag"]
+
+        response = client.open(
+            "/test/", method=method, headers={"If-None-Match": f'W/"other", W/{etag}'}
+        )
+        assert response.status_code == 304
+
+        response = client.open(
+            "/test/", method=method, headers={"If-None-Match": 'W/"other"'}
+        )
+        assert response.status_code == 200
+
     def test_etag_operations_etag_enabled(self, app_with_etag):
         client = app_with_etag.test_client()
 
