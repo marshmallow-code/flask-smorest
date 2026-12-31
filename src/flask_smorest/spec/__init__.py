@@ -79,6 +79,8 @@ class DocBlueprintMixin:
         """Register ReDoc rule
 
         The ReDoc script URL should be specified as OPENAPI_REDOC_URL.
+        If the script is an ES module (ReDoc 3), OPENAPI_REDOC_MODULE should
+        be set to True.
         """
         redoc_path = self.config.get("OPENAPI_REDOC_PATH")
         if redoc_path is not None:
@@ -138,6 +140,7 @@ class DocBlueprintMixin:
             spec_url=flask.url_for(f"{self._make_doc_blueprint_name()}.openapi_json"),
             title=self.spec.title,
             redoc_url=self._redoc_url,
+            redoc_module=self.config.get("OPENAPI_REDOC_MODULE", False),
         )
 
     def _openapi_swagger_ui(self):

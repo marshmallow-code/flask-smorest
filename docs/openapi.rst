@@ -289,9 +289,20 @@ page using the JS script from the script URL.
        * https://rebilly.github.io/ReDoc/releases/v1.22.3/redoc.min.js
        * https://rebilly.github.io/ReDoc/releases/latest/redoc.min.js
        * https://cdn.jsdelivr.net/npm/redoc@2.0.0-alpha.17/bundles/redoc.standalone.js
-       * https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js
+       * https://cdn.redoc.ly/redoc/v2.x/bundles/redoc.standalone.js
+       * https://cdn.redoc.ly/redoc/v3.x/bundles/redoc.standalone.js
+         (ES module, see ``OPENAPI_REDOC_MODULE``)
 
    Default: ``None``
+
+.. describe:: OPENAPI_REDOC_MODULE
+
+   Load the ReDoc script as an ES module (``<script type="module">``).
+
+   ReDoc 3 is distributed as an ES module and needs it, otherwise the page
+   stays blank. Leave it unset for ReDoc 2.x and older.
+
+   Default: ``False``
 
 .. describe:: OPENAPI_SWAGGER_UI_PATH
 
@@ -358,9 +369,8 @@ Here's an example application configuration using all available UIs:
        OPENAPI_JSON_PATH = "api-spec.json"
        OPENAPI_URL_PREFIX = "/"
        OPENAPI_REDOC_PATH = "/redoc"
-       OPENAPI_REDOC_URL = (
-           "https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js"
-       )
+       OPENAPI_REDOC_URL = "https://cdn.redoc.ly/redoc/v3.x/bundles/redoc.standalone.js"
+       OPENAPI_REDOC_MODULE = True
        OPENAPI_SWAGGER_UI_PATH = "/swagger-ui"
        OPENAPI_SWAGGER_UI_URL = "https://cdn.jsdelivr.net/npm/swagger-ui-dist/"
        OPENAPI_RAPIDOC_PATH = "/rapidoc"
