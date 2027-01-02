@@ -4,6 +4,10 @@ Changelog
 0.48.0 (unreleased)
 *******************
 
+Bug fixes:
+
+- Compare ``If-None-Match`` validators weakly for GET and HEAD requests.
+
 Other changes:
 
 - Officially support Python 3.14 (:pr:`857`).

@@ -175,7 +175,7 @@ class EtagMixin:
         """
         if (
             request.method in self.METHODS_CHECKING_NOT_MODIFIED
-            and etag in request.if_none_match
+            and request.if_none_match.contains_weak(etag)
         ):
             raise NotModified
 
